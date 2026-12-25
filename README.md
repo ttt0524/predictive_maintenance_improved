@@ -1,4 +1,4 @@
-# Predictive maintenance for grinding machines
+# Predictive maintenance for industrial grinders
 
 A design for spotting trouble in an industrial grinder from its acoustic emission and spindle current. For each grinding run it shows:
 
@@ -10,7 +10,7 @@ A lasting rise, or anomalies that keep returning at the same point, is a reason 
 
 ## Background
 
-This is a concept inspired by the approach to anomaly detection I developed with my co-authors and presented as a paper at WITS 2024 {link to write-up}. In that paper, I devised the underlying concept -- including dashboard visuals -- as well as built the backend. Credit for the the original dashboard implementation goes to the second author. The contributions of my remaining co-authors as well as the providers of the raw testing data used in the original paper are gratefully acknowledged. All data in this repository is synthetic and separate from that original dataset.
+This is a concept inspired by the approach to anomaly detection I developed with my co-authors and presented as a [paper at WITS 2024](https://www.dfki.de/fileadmin/user_upload/import/17561_ce1105_aecc4344cf7a4310a3997f782ce39fdd.pdf). In that paper, I devised the underlying concept -- including dashboard visuals -- as well as built the backend. Credit for the original dashboard implementation goes to the second author. The contributions of my remaining co-authors as well as the providers of the raw testing data used in the original paper are gratefully acknowledged. All data in this repository is synthetic and separate from that original dataset.
 
 The current implementation keeps the visual interpretability of the original alongside its ease of training, considering each combination of grinder and product may need a different model. It has been expanded by baking position-awareness into the anomaly-detection model, such that each segment of a run is compared to training segments in a similar context. In line with the emphasis on ease of training, the original combination of Gaussian mixture model (GMM) and convolutional autoencoder (CAE) has been replaced by a table, which functions as a very simple GMM that records mean and spread per position, at the same time requiring minimal training data. In addition, there is now more emphasis on visualising trends in anomalousness across runs.
 
@@ -33,17 +33,17 @@ This opens the dashboard with simulated runs in which wear grows gradually. `pyt
 
 ### Design choices
 
-- **Position matters.** A level that is normal while roughing can be a fault while finishing. A model that ignores position misses this; see the first test in tests/test_detector.py.
-- **Explainable by design.** Every anomaly can be traced to the feature that deviated most. The model is a table of means and spreads, saved as readable JSON.
-- **Judged on unseen runs.** Thresholds come from normal runs that were each left out of the baseline in turn, not from the runs being judged.
+- **Position-awareness.** A level that is normal while roughing can be a fault while finishing. A model that ignores position misses this; see the first test in tests/test_detector.py.
+- **Explainability by design.** Every anomaly can be traced to the feature that deviated most. The model is a JSON table of means and spreads.
+- **No data leakage.** Thresholds are computed from normal runs that were each left out of the baseline in turn, not from the runs being judged.
 - **One source of truth.** The backend sets the thresholds and the dashboard reads them from the results.
-- **Separate stages.** Each step above is its own module, so it can be replaced without touching the others.
+- **Modular separation of steps.** Each step above is its own module, so it can be replaced without affecting the others.
 
 ### Limitations
 
-- The design has not been validated on real recordings. The simulated runs are invented for illustration, so they are no evidence of performance.
-- It shows that a machine is drifting from normal. It does not predict when a part will fail.
-- Position is relative to the length of a run, so a run can only be judged once it has finished, and runs should follow the same grinding programme.
+- The current design has not been validated on real recordings -- all simulated runs are synthetic and purely for illustration.
+- It shows that a machine is drifting from normal but cannot predict when a part will fail.
+- Position is relative to the length of a run, so a run can only be judged once it has finished. In other words, the assumption is that runs follow the same grinding procedure.
 
 ## Using your own recordings
 
