@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Grinding runs</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Grinding runs</h1>
+        <p>How much of each run was anomalous, where in the run it happened, and how that changes from run to run.</p>
+      </header>
+
+      <div id="views" class="views" hidden>
+        <button type="button" id="show-overview" aria-pressed="true">Overview</button>
+        <button type="button" id="show-replay" aria-pressed="false">Replay</button>
+      </div>
+      <p id="message" role="status" hidden></p>
+
+      <div id="overview" hidden>
+        <dl class="tiles">
+          <div><dt>Runs</dt><dd id="run-count"></dd></div>
+          <div><dt>Anomalous segments, last 5 runs</dt><dd id="latest-average"></dd></div>
+          <div><dt>Above the normal limit since</dt><dd id="above-since"></dd></div>
+          <div><dt>Most affected part of the run</dt><dd id="worst-position"></dd></div>
+        </dl>
+
+        <section class="card">
+          <h2>Trend from run to run</h2>
+          <p class="hint">Share of anomalous segments in each run. A lasting rise is a reason to inspect the machine.</p>
+          <div class="legend">
+            <span><i class="key round"></i>Normal run</span>
+            <span><i class="key round anomalous"></i>Anomalous run</span>
+            <span><i class="key line"></i>Average of the last 5 runs</span>
+            <span><i class="key line dashed"></i>Limit for normal runs (<span id="limit-label"></span>)</span>
+          </div>
+          <div class="trend-frame">
+            <div class="trend-scale label"><span id="trend-top"></span><span>0%</span></div>
+            <div id="trend"></div>
+          </div>
+          <div class="trend-runs label"><span id="trend-first"></span><span id="trend-last"></span></div>
+        </section>
+
+        <section class="card">
+          <h2>Anomalous segments by position in the run</h2>
+          <p class="hint">Each row is one run, earliest at the top. Select a row for details.</p>
+          <div class="legend">
+            <span><i class="key anomalous"></i>Anomalous segment</span>
+            <span><i class="key"></i>Normal segment</span>
+          </div>
+          <div class="row profile-row">
+            <span class="label">Average of all runs</span>
+            <div id="profile" class="profile"></div>
+            <span class="label">Tallest bar: <span id="profile-max"></span></span>
+          </div>
+          <div class="row axis-row">
+            <span></span>
+            <div class="axis">
+              <span>Start</span><span>25%</span><span>50%</span><span>75%</span><span>End</span>
+            </div>
+            <span class="label">Anomalous share</span>
+          </div>
+          <div id="runs"></div>
+        </section>
+
+        <section class="card" id="detail" aria-live="polite" hidden></section>
+
+        <details class="card">
+          <summary>Show as table</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Run</th><th>Classification</th><th>Duration</th>
+                <th>Anomalous segments</th><th>Most frequent cause</th><th>First anomaly</th><th>Last anomaly</th>
+              </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </details>
+      </div>
+
+      <section id="replay" class="card" hidden>
+        <div class="controls">
+          <label>Start from <select id="replay-run"></select></label>
+          <label>
+            Speed
+            <select id="replay-speed">
+              <option value="1">Real time</option>
+              <option value="5">5× faster</option>
+              <option value="20">20× faster</option>
+            </select>
+          </label>
+          <label>
+            Bar scale
+            <select id="replay-scale">
+              <option value="linear">True to size</option>
+              <option value="compressed">Compressed (logarithmic)</option>
+            </select>
+          </label>
+          <button type="button" id="replay-start">Start</button>
+          <button type="button" id="replay-stop" disabled>Stop</button>
+          <button type="button" id="save-chart">Save chart</button>
+          <button type="button" id="save-log">Save log</button>
+        </div>
+        <div class="replay-body">
+          <div>
+            <p class="live"><strong id="live-share"></strong> <span id="live-caption"></span></p>
+            <canvas id="replay-chart" role="img"></canvas>
+            <p class="hint">
+              Bars above the axis are anomalous, bars below it normal; the longer the bar, the more so.
+              The scale shrinks to fit the tallest bar so far.
+            </p>
+          </div>
+          <div>
+            <h2>Log</h2>
+            <div id="log" tabindex="0" aria-label="Log"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <dialog id="warning" aria-labelledby="warning-title">
+      <h2 id="warning-title">⚠ Anomalous run</h2>
+      <p id="warning-text"></p>
+      <p>Consider inspecting the machine before starting further runs.</p>
+      <form method="dialog">
+        <button value="stop">Stop here</button>
+        <button value="continue">Continue replay</button>
+      </form>
+    </dialog>
+    <div id="tooltip" hidden></div>
+  </body>
+</html>
